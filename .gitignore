@@ -16,6 +16,7 @@ dist-ssr
 .nitro
 *.local
 
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
@@ -40,3 +41,8 @@ next-env.d.ts
 # env files (keep .env.example)
 .env*
 !.env.example
+!.env.local.example
+!.env.production.example
+
+# CMS uploads
+/public/uploads/*

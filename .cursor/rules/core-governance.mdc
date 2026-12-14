@@ -1,0 +1,6 @@
+---
+description: Repository architecture, security, and UI preservation
+alwaysApply: true
+---
+
+Read @AGENTS.md from the repository root on every prompt and follow its Every-Turn Execution Protocol. Open the file explicitly if its contents are absent from context. Perform the scope check, inspect existing files, and apply architecture and security rules before any edit. Audit changes before replying.
