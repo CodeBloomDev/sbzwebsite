@@ -4,6 +4,8 @@
   "sideEffects": false,
   "scripts": {
     "dev": "next dev",
+    "test": "playwright test",
+    "typecheck": "next typegen && tsc --noEmit",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -71,6 +73,7 @@
     "eslint-config-next": "^16.5.1",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
+    "playwright": "^1.66.0",
     "prettier": "^3.7.3",
     "typescript": "^5.8.3"
   }

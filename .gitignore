@@ -38,11 +38,8 @@ dist-ssr
 next-env.d.ts
 *.tsbuildinfo
 
-# env files (keep .env.example)
+# Environment files
 .env*
-!.env.example
-!.env.local.example
-!.env.production.example
 
 # CMS uploads
 /public/uploads/*
