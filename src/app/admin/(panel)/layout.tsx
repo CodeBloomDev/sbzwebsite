@@ -13,6 +13,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const user = await requirePageUser();
   const navItems = [
     { href: "/admin", label: "Dashboard" },
+    { href: "/admin/content", label: "Content" },
     ...(canManageUsers(user.role) ? [{ href: "/admin/users", label: "Users" }] : []),
     { href: "/admin/account", label: "Account" },
   ];
