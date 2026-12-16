@@ -19,7 +19,7 @@ export default defineConfig([
   {
     // Vendored shadcn/ui code: the original project linted it with eslint-plugin-react-hooks v5,
     // which did not have these React Compiler rules.
-    files: ["src/components/ui/**", "src/hooks/**"],
+    files: ["src/components/ui/**"],
     rules: {
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/purity": "off",

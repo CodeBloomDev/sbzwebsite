@@ -5,6 +5,9 @@
 | Path | Responsibility |
 | --- | --- |
 | `src/app/` | App Router. Preserve existing public routes, JSX, layout, CSS, and copy. |
+| `src/app/(site)/` | Public pages and their shared header and footer. The folder name is not part of the URL. |
+| `src/lib/products.ts`, `src/lib/company.ts` | Static product list and company contact details. |
+| `src/proxy.ts` | Temporary `/admin` block. See "Temporary measures" in `AGENTS.md`. |
 | `src/components/`, `src/assets/`, `src/styles.css`, `public/` | Existing UI and bundled assets. Reserve `public/uploads/` for local CMS uploads. |
 | `src/app/admin/` | Planned admin CMS routes and CMS Server Actions. |
 | `src/app/api/` | Planned route handlers. Protected admin handlers live below `api/admin/`. |
@@ -20,7 +23,7 @@ Resolve `@/` imports from `src/`. Use the Node.js runtime for modules that acces
 | Setting | Local development | cPanel Passenger |
 | --- | --- | --- |
 | Runtime | `npm run dev` from the project root | `NODE_ENV=production` with `server.js` as the startup file |
-| Env source | Copy `.env.local.example` to `.env.local` | Set application env vars in cPanel or populate `.env.production` from the template |
+| Env source | Create `.env.local` with the variables below | Set application env vars in cPanel or create `.env.production` with the variables below |
 | `DB_HOST`, `DB_PORT` | Local MySQL host and port | Host and port supplied by the provider |
 | `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Local app credentials and schema | Assigned database and user, including account prefixes if required |
 | `DB_CONNECTION_LIMIT` | Defaults to 3 per process | Budget across all Passenger workers and other clients against the host limit |
@@ -57,3 +60,12 @@ Create the production upload directory with app write access and Apache read acc
 The CMS allowlist is `jpg`, `jpeg`, `png`, `webp`, and `pdf`. Require agreement between extension, declared MIME type, and content signature. Normalize JPEG storage to `.jpg` if desired. Keep the existing 10 MiB cap unless the feature explicitly changes it and coordinate request limits with Apache. Store uploads under UUID names. Check the generated filename before deletion and serve allowed file types with accurate content types and `X-Content-Type-Options: nosniff`. Serve uploaded PDFs as downloads.
 
 The foundation's current storage helper accepts GIF and lacks PDF support and original-extension checks. Align it with this policy before exposing CMS upload endpoints. CMS content routes are future wiring. Authentication, sessions, and user management live under `src/app/admin/` with repositories in `src/lib/repositories/`.
+
+### Planned: optimize uploaded images
+
+Not built yet. Build it together with the CMS upload feature.
+
+- When a user uploads a JPG, PNG, or WebP, validate it, resize it to a sensible maximum width, convert it to WebP, and store only the optimized file. Leave PDFs unchanged.
+- Put this in `src/lib/storage.ts`, so every upload passes through it.
+- Vercel does not keep files written to its disk. Uploads there need external storage.
+- The six current product and hero photos stay as they are until then. Resizing them and converting them to WebP reduced the total from 1,026 KB to 390 KB in a test.

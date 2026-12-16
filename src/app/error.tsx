@@ -3,13 +3,10 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect } from "react";
 
-import { reportLovableError } from "@/lib/lovable-error-reporting";
-
 export default function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
   useEffect(() => {
     console.error(error);
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (

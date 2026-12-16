@@ -32,3 +32,30 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Temporary measures
+
+Remove each item when its condition is met, then delete its entry here.
+
+- **`/admin` is hidden on hosts without a database** (added 2026-12-16 on Arnab's instruction).
+  - **What:** `src/proxy.ts` answers `/admin` and everything below it with "page not found" when a production build runs without `DB_HOST`. Development and hosts with `DB_HOST` set are not affected.
+  - **Why:** The admin panel is unfinished, and `/admin/login` and `/admin/setup` returned error 500 without a database. This is not a security control: the panel's own session and role checks still apply.
+  - **Remove when:** The admin panel goes live with its database.
+  - **How:** Delete `src/proxy.ts` and `tests/admin-block.spec.ts`, the note in `README.md`, and the row in `docs/KNOWLEDGE_BASE.md`. If `src/proxy.ts` has gained other code by then, remove only this check.
+
+## Instruction and change log
+
+- **2026-12-16, Arnab's instructions:** The home page shows the first three catalog products with the same `ProductCard` as `/products`, plus a round "Show more" arrow to the right. The popup contact form is one reusable component (`ContactFormButton` in `src/components/contact-form.tsx`), and the name of the button that opens it is the popup header.
+- **2026-12-16, change:** Implemented both. "Start a conversation" now opens the popup instead of an email link. The form is still a preview and sends nothing.
+- **2026-12-16, Arnab's instruction:** Make an About page and a dedicated Contact page.
+- **2026-12-16, change:** Added `/about` and replaced the `/contact` redirect with a page. Both share `AboutSection` and `ContactSection` with the home page, and the header links point to them. Tightened the contact card's spacing on phones to stop sideways scrolling.
+- **2026-12-16, Arnab's instruction:** Clean up the repository: remove unused code and packages, keep one lockfile, correct the README, and run checks before each deploy.
+- **2026-12-16, change:** Removed unused UI components, Lovable and React Query leftovers, and 33 packages. Restore a removed UI component with `npx shadcn add <name>`.
+- **2026-12-16, Arnab's instructions:** The popup form stays a client preview for now. Product data, markets and silica copy wait for client input. Do not touch the admin panel, the `zod` version or the `boom` script: they belong to a teammate's work and setup.
+- **2026-12-16, change:** Product menu and menu card links use `Link`. Restored `pnpm-lock.yaml` because a teammate uses pnpm. Update both lockfiles when packages change.
+- **2026-12-16, Arnab's instruction:** The site is published on Vercel, not GitHub Pages. Remove the GitHub Pages setup.
+- **2026-12-16, change:** Removed the GitHub Pages workflow. It was the only automated lint and test run, so run `npm run lint`, `npm run typecheck` and `npm test` before pushing.
+- **2026-12-16, Arnab's instructions:** Make the gap between the S and the B in the logo even. Hide `/admin` until it is ready and record how to undo it. Optimize images automatically at upload when the CMS is built, and leave the current photos alone until then. Use the logo on cream as the share picture. Apply the approved audit fixes below.
+- **2026-12-16, change:** Corrected the logo SVGs, the tab icon and the PNG exports (16-unit gap). `src/app/icon.svg` is a copy of `shaheb-bazaar_mark.svg`, so change both together. Added the `/admin` block and the share picture. Moved the public pages into `src/app/(site)/` with one shared header and footer, and the product and company data into `src/lib/`. Added `ShowMoreLink`. Fonts now come from the site itself through `next/font`. Card photos load only when needed. Closing a card's popup returns focus to its button. Corrected two Contact texts, simplified card links to `/products#id`, made the browser tests wait for React before clicking, which stopped random failures, and deleted three unused files.
+- **2026-12-16, Arnab's instruction:** Split the files that are longer than 110 lines.
+- **2026-12-16, change:** Split the home page, product catalog, Products menu and browser tests by job. Nothing visible changed. Tests import `test` and `expect` from `tests/fixtures.ts`, which waits until a page is ready. Left long on purpose: `src/lib/repositories/users.ts` and `src/app/admin/_actions/users.ts` (a teammate's admin panel) and `src/components/ui/select.tsx` (standard shadcn file).

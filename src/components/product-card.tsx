@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
-import type { products } from "@/app/products/data";
-import { QuoteButton } from "./quote";
+import type { products } from "@/lib/products";
+import { ContactFormButton } from "./contact-form";
 
 export function ProductCard({
   product: p,
@@ -10,8 +11,9 @@ export function ProductCard({
   product: (typeof products)[number];
   preview?: boolean;
 }) {
-  const href = "/products?product=" + p.id + "#" + p.id;
+  const href = "/products#" + p.id;
   const [open, setOpen] = useState(false);
+  const specifications = { Origin: p.origin, Certification: p.cert, ...p.specs };
   return (
     <article
       id={preview ? undefined : p.id}
@@ -19,23 +21,28 @@ export function ProductCard({
         if (e.pointerType === "mouse") setOpen(true);
       }}
       onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setOpen(false);
+        // Closing while the popup is open would hide the button that must get focus back.
+        const popupOpen = e.currentTarget.querySelector(
+          '[aria-haspopup="dialog"][data-state="open"]',
+        );
+        if (e.pointerType === "mouse" && !popupOpen) setOpen(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
+        if (e.key === "Escape" && e.currentTarget.contains(e.target as Node)) setOpen(false);
       }}
-      className="relative scroll-mt-28 overflow-hidden rounded-sm border bg-background"
+      className={`relative scroll-mt-28 overflow-hidden rounded-sm border bg-background ${preview ? "flex flex-col" : ""}`}
     >
       <img
         src={p.image.src}
         alt={p.name}
-        className={`w-full bg-cream object-cover ${preview ? "h-[clamp(9rem,70vh-16.5rem,13rem)]" : "h-52"}`}
+        loading="lazy"
+        className={`w-full bg-cream object-cover ${preview ? "min-h-0 flex-1" : "h-52"}`}
       />
-      <div className="p-5">
+      <div className={preview ? "shrink-0 px-4 py-3" : "p-5"}>
         <span className="rounded-sm bg-cream px-2 py-1 text-xs uppercase tracking-wider text-primary">
           {p.category}
         </span>
-        <h2 className="my-3 text-2xl xl:text-3xl">{p.name}</h2>
+        <h2 className={preview ? "my-1 text-2xl" : "my-3 text-2xl xl:text-3xl"}>{p.name}</h2>
         <div className="text-sm leading-6 text-muted-foreground">
           Origin · {p.origin}
           <br />
@@ -43,7 +50,7 @@ export function ProductCard({
         </div>
       </div>
       {preview ? (
-        <a
+        <Link
           href={href}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
@@ -64,12 +71,18 @@ export function ProductCard({
       <section
         inert={!open}
         aria-label="Specifications"
-        className={`absolute inset-x-0 bottom-0 flex h-[70%] ${open ? "translate-y-0" : "translate-y-full"} flex-col justify-between bg-ink text-white ${preview ? "pointer-events-none p-3" : "p-5"} transition-transform duration-300 motion-reduce:transition-none`}
+        className={`absolute inset-x-0 bottom-0 pointer-events-none ${open ? "translate-y-0" : "translate-y-full"} bg-ink text-white flex min-h-[70%] flex-col justify-between ${preview ? "gap-1 px-3 py-2" : "gap-2 p-4 [&>button]:pointer-events-auto"} transition-transform duration-300 motion-reduce:transition-none`}
       >
-        <h3 className="text-xl text-brand-gold xl:text-2xl">{p.name}</h3>
+        <div>
+          <div className="text-xs uppercase tracking-wider text-cream">{p.category}</div>
+          <h3 className="mt-1 text-xl text-brand-gold xl:text-2xl">{p.name}</h3>
+        </div>
         <dl>
-          {Object.entries(p.specs).map(([key, value]) => (
-            <div key={key} className="flex justify-between border-b border-white/20 py-2 text-sm">
+          {Object.entries(specifications).map(([key, value]) => (
+            <div
+              key={key}
+              className={`flex justify-between gap-1 border-b border-white/20 text-sm ${preview ? "py-0.5" : "py-1"}`}
+            >
               <dt>{key}</dt>
               <dd>{value}</dd>
             </div>
@@ -80,7 +93,7 @@ export function ProductCard({
             View product ↗
           </span>
         ) : (
-          <QuoteButton product={p.name} />
+          <ContactFormButton product={p.name} />
         )}
       </section>
     </article>
