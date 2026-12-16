@@ -26,6 +26,8 @@ export function ContactSection() {
   );
 }
 
+export const officeAddress =
+  "6th Floor, The Meydan Hotel, Grandstand Building,\nMeydan Road, Nad Al Sheba, Dubai 238784";
 export const officeEmail = "supply.chain@shahebbz.com";
 
 export function OfficeDetails({ addressFirst = false }: { addressFirst?: boolean }) {
@@ -33,9 +35,7 @@ export function OfficeDetails({ addressFirst = false }: { addressFirst?: boolean
     <ContactRow
       icon={<MapPin className="h-4 w-4" />}
       label="Registered Office"
-      value={
-        "6th Floor, The Meydan Hotel, Grandstand Building,\nMeydan Road, Nad Al Sheba, Dubai 238784, U.A.E."
-      }
+      value={`${officeAddress}, U.A.E.`}
     />
   );
   return (

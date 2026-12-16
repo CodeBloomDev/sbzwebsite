@@ -29,7 +29,8 @@ test("header links open the about and contact pages", async ({ page }) => {
     await page.goto("/");
     await page.locator("header").getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
-    await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+    const title = name === "About" ? "About Shaheb Bazaar L.L.C-FZ" : name;
+    await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
     for (const width of [1280, 360, 320]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -40,6 +41,42 @@ test("header links open the about and contact pages", async ({ page }) => {
     "href",
     "mailto:supply.chain@shahebbz.com",
   );
+});
+test("About presents the network and company profile without repeating the quote", async ({
+  page,
+}) => {
+  const quote = "We transform geographical distance into strategic advantage.";
+  await page.goto("/");
+  await expect(page.locator("#about").getByText(quote)).toBeVisible();
+  await page.goto("/about");
+  await expect(page.locator("h1 em")).toHaveCSS("font-style", "italic");
+  await expect(page.getByText(quote)).toHaveCount(1);
+  await expect(page.locator("h1 + p")).toContainText(quote);
+  const network = page.getByRole("region", { name: "Our Network" });
+  await expect(network.getByRole("img", { name: "Shaheb Bazaar" })).toBeVisible();
+  for (const location of [
+    "North America",
+    "Europe",
+    "MENA",
+    "Far East",
+    "Indian Subcontinent",
+    "Central Asia",
+    "Africa",
+    "Dubai",
+  ]) {
+    await expect(network.getByText(location, { exact: true })).toBeVisible();
+  }
+  const profile = page.getByRole("region", { name: "Company at a Glance" });
+  await expect(profile.locator("h4")).toHaveText([
+    "Industrial Machinery & Equipment",
+    "Raw Materials",
+  ]);
+  await expect(profile.locator("dd")).toHaveText([
+    "Shaheb Bazaar L.L.C-FZ",
+    "Trading Firm",
+    "English",
+    /The Meydan Hotel.*Dubai 238784, United Arab Emirates/s,
+  ]);
 });
 test("contact page presents an inline inquiry and office details", async ({ page }) => {
   await page.goto("/contact");
@@ -182,9 +219,11 @@ test("public typography responds to shared font settings", async ({ page }) => {
       content: ":root { --font-display: monospace; --font-sans: serif; }",
     });
     await expect(page.locator("body")).toHaveCSS("font-family", "serif");
-    for (const title of await page.locator("h1, h2, h3, h4, .font-display").all()) {
-      await expect(title).toHaveCSS("font-family", "monospace");
-    }
+    const titles = page.locator("h1, h2, h3, h4, .font-display");
+    const families = await titles.evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).fontFamily),
+    );
+    expect(new Set(families)).toEqual(new Set(["monospace"]));
   }
   await page.getByRole("link", { name: "Products", exact: true }).hover();
   const menu = page.getByRole("region", { name: "Product categories" });
