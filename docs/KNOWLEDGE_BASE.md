@@ -20,7 +20,7 @@ Resolve `@/` imports from `src/`. Use the Node.js runtime for modules that acces
 | Setting | Local development | cPanel Passenger |
 | --- | --- | --- |
 | Runtime | `npm run dev` from the project root | `NODE_ENV=production` with `server.js` as the startup file |
-| Env source | Copy `.env.local.example` to `.env.local` | Set application env vars in cPanel or populate `.env.production` from the template |
+| Env source | Create `.env.local` with the variables below | Set application env vars in cPanel or create `.env.production` with the variables below |
 | `DB_HOST`, `DB_PORT` | Local MySQL host and port | Host and port supplied by the provider |
 | `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Local app credentials and schema | Assigned database and user, including account prefixes if required |
 | `DB_CONNECTION_LIMIT` | Defaults to 3 per process | Budget across all Passenger workers and other clients against the host limit |

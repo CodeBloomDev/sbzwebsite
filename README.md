@@ -6,28 +6,26 @@ Migrated from the original Lovable export (Vite + TanStack Start). Content, imag
 ## Run
 
 ```bash
-npm install
+npm ci
 npm run dev     # http://localhost:3000
 npm run build && npm run start
 npm run lint
+npm test        # browser tests; set CHROMIUM_PATH or run: npx playwright install chromium
 ```
 
-No environment variables are required.
+The public pages need no environment variables. The admin panel (`/admin`) needs a MySQL database and these
+variables in `.env.local`:
+
+- `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (optional: `DB_PORT`, `DB_CONNECTION_LIMIT`)
+- `ADMIN_SETUP_TOKEN`, only to create the first admin at `/admin/setup`
+
+See `docs/KNOWLEDGE_BASE.md` for the database setup and the production settings.
 
 ## Structure
 
 - `src/app/layout.tsx` — root layout + site metadata (was `src/routes/__root.tsx`)
 - `src/app/page.tsx` — `/` (was `src/routes/index.tsx`)
+- `src/app/about/page.tsx`, `src/app/contact/page.tsx`, `src/app/products/page.tsx` — public pages
 - `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx` — 404 / error pages
-- `src/app/providers.tsx` — React Query provider
-- `src/lib/api/example.functions.ts` — example Server Action (was a TanStack `createServerFn`)
 - `src/styles.css` — Tailwind entry + design tokens (unchanged)
 - `docs/` — company profile PDFs
-
-## Logo note
-
-The header/footer logo URL comes from `src/assets/sb-logo.png.asset.json`
-(`/__l5e/assets-v1/bd93f047-3b06-46df-912e-88b52ef77bf1/sb-logo.png`). That file lives on
-Lovable's asset CDN and was not included in the code export, so it 404s outside Lovable hosting
-(in the original app too). To serve it here, download `sb-logo.png` from the Lovable project and save it,
-unchanged, at `public/__l5e/assets-v1/bd93f047-3b06-46df-912e-88b52ef77bf1/sb-logo.png`.

@@ -32,3 +32,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Instruction and change log
+
+- **2026-12-16, Arnab's instructions:** The home page shows the first three catalog products with the same `ProductCard` as `/products`, plus a round "Show more" arrow to the right. The popup contact form is one reusable component (`ContactFormButton` in `src/components/contact-form.tsx`), and the name of the button that opens it is the popup header.
+- **2026-12-16, change:** Implemented both. "Start a conversation" now opens the popup instead of an email link. The form is still a preview and sends nothing.
+- **2026-12-16, Arnab's instruction:** Make an About page and a dedicated Contact page.
+- **2026-12-16, change:** Added `/about` and replaced the `/contact` redirect with a page. Both share `AboutSection` and `ContactSection` with the home page, and the header links point to them. Tightened the contact card's spacing on phones to stop sideways scrolling.
+- **2026-12-16, Arnab's instruction:** Clean up the repository: remove unused code and packages, keep one lockfile, correct the README, and run checks before each deploy.
+- **2026-12-16, change:** Removed unused UI components, Lovable and React Query leftovers, and 33 packages. Restore a removed UI component with `npx shadcn add <name>`.
+- **2026-12-16, Arnab's instructions:** The popup form stays a client preview for now. Product data, markets and silica copy wait for client input. Do not touch the admin panel, the `zod` version or the `boom` script: they belong to a teammate's work and setup.
+- **2026-12-16, change:** Product menu and menu card links use `Link`. Restored `pnpm-lock.yaml` because a teammate uses pnpm. Update both lockfiles when packages change.
+- **2026-12-16, Arnab's instruction:** The site is published on Vercel, not GitHub Pages. Remove the GitHub Pages setup.
+- **2026-12-16, change:** Removed the GitHub Pages workflow. It was the only automated lint and test run, so run `npm run lint`, `npm run typecheck` and `npm test` before pushing.

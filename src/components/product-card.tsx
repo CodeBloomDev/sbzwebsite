@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import type { products } from "@/app/products/data";
-import { QuoteButton } from "./quote";
+import { ContactFormButton } from "./contact-form";
 
 export function ProductCard({
   product: p,
@@ -43,7 +44,7 @@ export function ProductCard({
         </div>
       </div>
       {preview ? (
-        <a
+        <Link
           href={href}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
@@ -80,7 +81,7 @@ export function ProductCard({
             View product ↗
           </span>
         ) : (
-          <QuoteButton product={p.name} />
+          <ContactFormButton product={p.name} />
         )}
       </section>
     </article>

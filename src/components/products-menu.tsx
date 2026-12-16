@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ProductCard } from "./product-card";
 import { useState } from "react";
 import { categories, products } from "@/app/products/data";
@@ -15,6 +16,9 @@ export function ProductsMenu() {
         setOpen(true);
       }}
       onMouseLeave={() => setOpen(false)}
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) setOpen(false);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -22,13 +26,13 @@ export function ProductsMenu() {
         if (e.key === "Escape") setOpen(false);
       }}
     >
-      <a
+      <Link
         href="/products"
         className="text-muted-foreground transition hover:text-foreground"
         onFocus={() => setOpen(true)}
       >
         Products
-      </a>
+      </Link>
       {open && (
         <section
           aria-label="Product categories"
@@ -52,12 +56,12 @@ export function ProductsMenu() {
                   {c}
                 </button>
               ))}
-              <a
+              <Link
                 href="/products"
                 className="mt-5 px-4 text-xs uppercase tracking-wider text-primary underline underline-offset-4"
               >
                 See All Products
-              </a>
+              </Link>
             </div>
             <div className="grid grid-cols-3 content-start gap-4 overflow-y-auto overscroll-contain">
               {products

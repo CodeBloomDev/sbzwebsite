@@ -24,19 +24,26 @@ test("navigation lists only three destinations", async ({ page }) => {
   await expect(page.locator("header a")).toHaveCount(4);
   await expect(page.getByText("Products", { exact: true })).toHaveAttribute("href", "/products");
 });
-test("contact lands on the home section", async ({ page }) => {
-  await page.goto("/");
-  const link = page.locator("header").getByText("Contact");
-  await expect(link).toHaveAttribute("href", "/#contact");
-  await link.click();
-  await expect(page.locator("#contact")).toBeInViewport();
-  await page.goto("/contact");
-  await expect(page).toHaveURL(/\/#contact$/);
-  await expect(page.locator("#contact")).toBeInViewport();
+test("header links open the about and contact pages", async ({ page }) => {
+  for (const name of ["About", "Contact"]) {
+    await page.goto("/");
+    await page.locator("header").getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
+    await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+    for (const width of [1280, 360, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  await expect(page.getByRole("link", { name: /supply\.chain@shahebbz\.com/ })).toHaveAttribute(
+    "href",
+    "mailto:supply.chain@shahebbz.com",
+  );
 });
 test("quote validates and confirms", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Request a Quote" }).click();
+  await page.locator("header").getByRole("button", { name: "Request a Quote" }).click();
   const dialog = page.getByRole("dialog");
   const submit = dialog.getByText("Send request");
   await submit.click();
@@ -50,7 +57,28 @@ test("quote validates and confirms", async ({ page }) => {
   await dialog.getByLabel("Email").fill("test@example.org");
   await submit.click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("Quote request sent")).toBeVisible();
+  await expect(page.getByText("Request sent")).toBeVisible();
+});
+test("start a conversation opens the contact form under its own name", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start a conversation" }).click();
+  const dialog = page.getByRole("dialog", { name: "Start a conversation" });
+  await expect(dialog.getByRole("heading", { name: "Start a conversation" })).toBeVisible();
+  await expect(dialog.getByLabel("Email")).toBeVisible();
+});
+test("home shows the first three catalog cards and links to the rest", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("section#products");
+  const cards = section.getByRole("article");
+  await expect(cards.locator("h2")).toHaveText([
+    "Copper Cathodes",
+    "Aluminum Ingots",
+    "Hardwood Pulp",
+  ]);
+  await cards.first().hover();
+  await expect(cards.first().getByRole("region")).toBeInViewport();
+  await section.getByRole("link", { name: "Show more" }).click();
+  await expect(page).toHaveURL(/\/products$/);
 });
 test("catalog filters and reveals specifications", async ({ page }) => {
   await page.goto("/products");
@@ -188,6 +216,7 @@ test("short desktop menu scrolls categories independently and opens a catalog ca
   await sidebar.getByRole("button", { name: "Glass" }).hover();
   await menu.getByRole("link", { name: "View Dolomite" }).click();
   await expect(page).toHaveURL(/products.*#dolomite$/);
+  await expect(menu).toBeHidden();
   await expect(page.locator("main #dolomite")).toBeInViewport();
 });
 test("card specifications open and dismiss with the keyboard", async ({ page }) => {

@@ -15,15 +15,21 @@ const button =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-medium uppercase tracking-wider text-primary-foreground transition hover:opacity-90";
 const field = "mt-1 block w-full rounded-sm border p-2 text-base focus:outline-primary";
 
-export function QuoteButton({ product }: { product?: string }) {
+export function ContactFormButton({
+  label = "Request a Quote",
+  product,
+}: {
+  label?: string;
+  product?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className={button}>
-        Request a Quote <ArrowUpRight size={16} />
+        {label} <ArrowUpRight size={16} />
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
-        <DialogTitle className="font-display text-3xl">Request a Quote</DialogTitle>
+        <DialogTitle className="font-display text-3xl">{label}</DialogTitle>
         <DialogDescription>Preview only. This form does not send your details.</DialogDescription>
         <form
           className="grid gap-4 text-sm"
@@ -39,7 +45,7 @@ export function QuoteButton({ product }: { product?: string }) {
               }
             }
             setOpen(false);
-            toast.success("Quote request sent");
+            toast.success("Request sent");
           }}
           onInput={(event) => (event.target as HTMLInputElement).setCustomValidity("")}
         >
@@ -66,6 +72,6 @@ export function QuoteButton({ product }: { product?: string }) {
   );
 }
 
-export function QuoteNotifications() {
+export function ContactFormNotifications() {
   return <Toaster />;
 }

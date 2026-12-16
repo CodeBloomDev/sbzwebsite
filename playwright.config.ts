@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: "pnpm dev --hostname localhost --port 3000",
+    command: "npm run dev -- --hostname localhost --port 3000",
     url: baseURL,
     reuseExistingServer: true,
   },

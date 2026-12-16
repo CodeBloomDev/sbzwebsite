@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import Link from "next/link";
+import { AboutSection } from "@/components/about-section";
+import { ContactSection } from "@/components/contact-section";
+import { ProductCard } from "@/components/product-card";
 import { Header, Footer } from "@/components/storefront";
 import heroImgAsset from "@/assets/hero-port.jpg";
-import { ArrowUpRight, Mail, Phone, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { products } from "./products/data";
 
 const heroImg = heroImgAsset.src;
 
@@ -14,31 +18,6 @@ export const metadata: Metadata = {
   description:
     "Dubai-based trading house moving LME metals, pulp, silica sand and industrial machinery between North America, Europe, MENA and Southeast Asia.",
 };
-
-const productCategories = [
-  {
-    category: "LME Metals",
-    note: "LME Standards",
-    items: [
-      { name: "Copper Cathodes", grade: "Grade A" },
-      { name: "Copper Rods", grade: "8mm — 12.5mm" },
-      { name: "Aluminum Ingots", grade: "P1020A" },
-    ],
-  },
-  {
-    category: "Pulp & Paper",
-    note: "Audited mills · SGS on request",
-    items: [
-      { name: "Hardwood Pulp", grade: "BHKP" },
-      { name: "Softwood Pulp", grade: "NBSK" },
-    ],
-  },
-  {
-    category: "Industrial Minerals",
-    note: "Glass & foundry grade",
-    items: [{ name: "Silica Sand", grade: "Industrial / Glass" }],
-  },
-];
 
 const corridors = [
   { from: "North America", to: "South Asia" },
@@ -101,34 +80,7 @@ export default function Index() {
       </section>
 
       {/* About — cream band */}
-      <section id="about" className="bg-[color:var(--cream)] py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 md:grid-cols-12">
-          <div className="md:col-span-5 md:sticky md:top-24 md:self-start">
-            <div className="text-xs uppercase tracking-[0.3em] text-primary">— Who We Are</div>
-            <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
-              A specialty solutions provider.
-            </h2>
-            <div className="hairline mt-10" />
-            <p className="mt-8 font-display text-xl italic leading-snug text-primary md:text-2xl">
-              "We transform geographical distance into strategic advantage."
-            </p>
-          </div>
-          <div className="space-y-5 text-base leading-relaxed text-foreground/80 md:col-span-6 md:col-start-7">
-            <p>
-              Headquartered in Dubai, we are a specialty industrial solutions provider dedicated to
-              securing manufacturing supply chains. Leveraging a vetted network of producer
-              relationships, we bridge the gap between specialized resources and factory floors to
-              ensure continuous operational stability.
-            </p>
-            <p>
-              Our capabilities span raw materials and commodities—including LME-grade copper rods,
-              cathodes, aluminum ingots, pulp, and silica sand—alongside tailored industrial
-              machinery and spare parts. By pairing precise sourcing with optimized logistics, we
-              keep your production lines running uninterrupted.
-            </p>
-          </div>
-        </div>
-      </section>
+      <AboutSection />
 
       {/* Products */}
       <section id="products" className="bg-background py-28">
@@ -147,40 +99,19 @@ export default function Index() {
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {productCategories.map((cat) => (
-              <article
-                key={cat.category}
-                className="group relative flex flex-col rounded-sm border border-border bg-background p-8 transition hover:border-primary/60 hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.15)]"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-[0.22em] text-primary">
-                      {cat.note}
-                    </div>
-                    <h3 className="mt-3 font-display text-2xl leading-tight md:text-3xl">
-                      {cat.category}
-                    </h3>
-                  </div>
-                  <div className="h-8 w-8 shrink-0 rounded-full border border-border text-foreground/60 transition group-hover:border-primary group-hover:text-primary">
-                    <ArrowUpRight className="m-auto h-full w-4" />
-                  </div>
-                </div>
-
-                <div className="hairline my-7" />
-
-                <ul className="space-y-4">
-                  {cat.items.map((item) => (
-                    <li key={item.name} className="flex items-baseline justify-between gap-4">
-                      <span className="font-display text-lg">{item.name}</span>
-                      <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                        {item.grade}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+            {products.slice(0, 3).map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
+            <Link
+              href="/products"
+              className="group flex flex-col items-center gap-3 place-self-center text-sm text-muted-foreground transition hover:text-primary"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-full border border-border text-foreground/60 transition group-hover:border-primary group-hover:text-primary">
+                <ArrowRight className="h-5 w-5" />
+              </span>
+              Show more
+            </Link>
           </div>
         </div>
       </section>
@@ -248,82 +179,10 @@ export default function Index() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="bg-[color:var(--cream)] py-28">
-        <div className="mx-auto grid max-w-7xl gap-16 px-6 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-5">
-            <div className="text-xs uppercase tracking-[0.3em] text-primary">— Get in Touch</div>
-            <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
-              Leverage our global network to optimize your supply chain.
-            </h2>
-          </div>
-
-          <div className="md:col-span-7">
-            <div className="rounded-sm border border-border bg-background p-10">
-              <div className="space-y-7">
-                <ContactRow
-                  icon={<Mail className="h-4 w-4" />}
-                  label="Email"
-                  value="supply.chain@shahebbz.com"
-                  href="mailto:supply.chain@shahebbz.com"
-                />
-                <ContactRow
-                  icon={<Phone className="h-4 w-4" />}
-                  label="Mobile · Dubai"
-                  value="+971 50 308 2311"
-                  href="tel:+971503082311"
-                />
-                <ContactRow
-                  icon={<MapPin className="h-4 w-4" />}
-                  label="Registered Office"
-                  value={
-                    "6th Floor, The Meydan Hotel, Grandstand Building,\nMeydan Road, Nad Al Sheba, Dubai 238784, U.A.E."
-                  }
-                />
-              </div>
-              <a
-                href="mailto:supply.chain@shahebbz.com"
-                className="mt-10 inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-medium uppercase tracking-wider text-primary-foreground transition hover:opacity-90"
-              >
-                Start a conversation <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ContactSection />
 
       {/* Footer */}
       <Footer />
     </div>
-  );
-}
-
-function ContactRow({
-  icon,
-  label,
-  value,
-  href,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  href?: string;
-}) {
-  const inner = (
-    <div className="flex items-start gap-5">
-      <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-        {icon}
-      </div>
-      <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{label}</div>
-        <div className="mt-1 whitespace-pre-line font-display text-xl">{value}</div>
-      </div>
-    </div>
-  );
-  return href ? (
-    <a href={href} className="block transition hover:text-primary">
-      {inner}
-    </a>
-  ) : (
-    inner
   );
 }
