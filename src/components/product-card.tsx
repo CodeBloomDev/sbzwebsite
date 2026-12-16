@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import type { products } from "@/app/products/data";
+import type { products } from "@/lib/products";
 import { ContactFormButton } from "./contact-form";
 
 export function ProductCard({
@@ -11,7 +11,7 @@ export function ProductCard({
   product: (typeof products)[number];
   preview?: boolean;
 }) {
-  const href = "/products?product=" + p.id + "#" + p.id;
+  const href = "/products#" + p.id;
   const [open, setOpen] = useState(false);
   const specifications = { Origin: p.origin, Certification: p.cert, ...p.specs };
   return (
@@ -21,16 +21,21 @@ export function ProductCard({
         if (e.pointerType === "mouse") setOpen(true);
       }}
       onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setOpen(false);
+        // Closing while the popup is open would hide the button that must get focus back.
+        const popupOpen = e.currentTarget.querySelector(
+          '[aria-haspopup="dialog"][data-state="open"]',
+        );
+        if (e.pointerType === "mouse" && !popupOpen) setOpen(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
+        if (e.key === "Escape" && e.currentTarget.contains(e.target as Node)) setOpen(false);
       }}
       className={`relative scroll-mt-28 overflow-hidden rounded-sm border bg-background ${preview ? "flex flex-col" : ""}`}
     >
       <img
         src={p.image.src}
         alt={p.name}
+        loading="lazy"
         className={`w-full bg-cream object-cover ${preview ? "min-h-0 flex-1" : "h-52"}`}
       />
       <div className={preview ? "shrink-0 px-4 py-3" : "p-5"}>

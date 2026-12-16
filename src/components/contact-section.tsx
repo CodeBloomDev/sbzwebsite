@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { officeAddress, officeEmail, officePhone } from "@/lib/company";
 import { ContactFormButton } from "./contact-form";
 
 export function ContactSection() {
@@ -26,10 +27,6 @@ export function ContactSection() {
   );
 }
 
-export const officeAddress =
-  "6th Floor, The Meydan Hotel, Grandstand Building,\nMeydan Road, Nad Al Sheba, Dubai 238784";
-export const officeEmail = "supply.chain@shahebbz.com";
-
 export function OfficeDetails({ addressFirst = false }: { addressFirst?: boolean }) {
   const address = (
     <ContactRow
@@ -50,8 +47,8 @@ export function OfficeDetails({ addressFirst = false }: { addressFirst?: boolean
       <ContactRow
         icon={<Phone className="h-4 w-4" />}
         label="Mobile · Dubai"
-        value="+971 50 308 2311"
-        href="tel:+971503082311"
+        value={officePhone}
+        href={`tel:${officePhone.replaceAll(" ", "")}`}
       />
       {!addressFirst && address}
     </div>

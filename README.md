@@ -19,13 +19,19 @@ variables in `.env.local`:
 - `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (optional: `DB_PORT`, `DB_CONNECTION_LIMIT`)
 - `ADMIN_SETUP_TOKEN`, only to create the first admin at `/admin/setup`
 
+A production build without `DB_HOST` answers every `/admin` address with "page not found". This is temporary: see
+"Temporary measures" in `AGENTS.md`.
+
 See `docs/KNOWLEDGE_BASE.md` for the database setup and the production settings.
 
 ## Structure
 
 - `src/app/layout.tsx` — root layout + site metadata (was `src/routes/__root.tsx`)
-- `src/app/page.tsx` — `/` (was `src/routes/index.tsx`)
-- `src/app/about/page.tsx`, `src/app/contact/page.tsx`, `src/app/products/page.tsx` — public pages
+- `src/app/(site)/layout.tsx` — header and footer shared by the public pages
+- `src/app/(site)/page.tsx` — `/` (was `src/routes/index.tsx`)
+- `src/app/(site)/about/page.tsx`, `src/app/(site)/contact/page.tsx`, `src/app/(site)/products/page.tsx` — public pages
+- `src/app/opengraph-image.png` — picture shown when a link to the site is shared
+- `src/lib/products.ts`, `src/lib/company.ts` — product list and company contact details
 - `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx` — 404 / error pages
 - `src/styles.css` — Tailwind entry + design tokens (unchanged)
 - `docs/` — company profile PDFs
