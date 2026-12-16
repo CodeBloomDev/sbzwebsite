@@ -31,44 +31,68 @@ export function ContactFormButton({
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogTitle className="font-display text-3xl">{label}</DialogTitle>
         <DialogDescription>Preview only. This form does not send your details.</DialogDescription>
-        <form
-          className="grid gap-4 text-sm"
-          onSubmit={(event) => {
-            event.preventDefault();
-            for (const el of event.currentTarget.querySelectorAll<
-              HTMLInputElement | HTMLTextAreaElement
-            >("input,textarea")) {
-              if (!el.value.trim()) {
-                el.setCustomValidity("Enter a value.");
-                el.reportValidity();
-                return;
-              }
-            }
+        <ContactForm
+          product={product}
+          onPreview={() => {
             setOpen(false);
             toast.success("Request sent");
           }}
-          onInput={(event) => (event.target as HTMLInputElement).setCustomValidity("")}
-        >
-          <label>
-            Name
-            <input required autoComplete="name" className={field} />
-          </label>
-          <label>
-            Email
-            <input type="email" required autoComplete="email" className={field} />
-          </label>
-          <label>
-            Company Name
-            <input required autoComplete="organization" className={field} />
-          </label>
-          <label>
-            Description
-            <textarea required rows={4} defaultValue={product} className={field} />
-          </label>
-          <button className={button}>Send request</button>
-        </form>
+        />
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function ContactForm({
+  product,
+  onPreview,
+  recipient,
+}:
+  | { product?: string; onPreview: () => void; recipient?: never }
+  | { recipient: string; product?: never; onPreview?: never }) {
+  return (
+    <form
+      method="post"
+      className="grid gap-4 text-sm"
+      onSubmit={(event) => {
+        event.preventDefault();
+        for (const el of event.currentTarget.querySelectorAll<
+          HTMLInputElement | HTMLTextAreaElement
+        >("input,textarea")) {
+          if (!el.value.trim()) {
+            el.setCustomValidity("Enter a value.");
+            el.reportValidity();
+            return;
+          }
+        }
+        if (onPreview) {
+          onPreview();
+          return;
+        }
+        const data = new FormData(event.currentTarget);
+        const body = Array.from(data, ([key, value]) => `${key}: ${value}`).join("\r\n");
+        window.location.href = `mailto:${recipient}?subject=Supply%20inquiry&body=${encodeURIComponent(body)}`;
+      }}
+      onInput={(event) => (event.target as HTMLInputElement).setCustomValidity("")}
+    >
+      <label>
+        Name
+        <input required name="Name" autoComplete="name" className={field} />
+      </label>
+      <label>
+        Email
+        <input type="email" required name="Email" autoComplete="email" className={field} />
+      </label>
+      <label>
+        Company Name
+        <input required name="Company Name" autoComplete="organization" className={field} />
+      </label>
+      <label>
+        Description
+        <textarea required name="Description" rows={4} defaultValue={product} className={field} />
+      </label>
+      <button className={button}>{onPreview ? "Send request" : "Send message"}</button>
+    </form>
   );
 }
 

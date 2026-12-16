@@ -15,27 +15,7 @@ export function ContactSection() {
 
         <div className="md:col-span-7">
           <div className="rounded-sm border border-border bg-background p-5 sm:p-10">
-            <div className="space-y-7">
-              <ContactRow
-                icon={<Mail className="h-4 w-4" />}
-                label="Email"
-                value="supply.chain@shahebbz.com"
-                href="mailto:supply.chain@shahebbz.com"
-              />
-              <ContactRow
-                icon={<Phone className="h-4 w-4" />}
-                label="Mobile · Dubai"
-                value="+971 50 308 2311"
-                href="tel:+971503082311"
-              />
-              <ContactRow
-                icon={<MapPin className="h-4 w-4" />}
-                label="Registered Office"
-                value={
-                  "6th Floor, The Meydan Hotel, Grandstand Building,\nMeydan Road, Nad Al Sheba, Dubai 238784, U.A.E."
-                }
-              />
-            </div>
+            <OfficeDetails />
             <div className="mt-10">
               <ContactFormButton label="Start a conversation" />
             </div>
@@ -43,6 +23,38 @@ export function ContactSection() {
         </div>
       </div>
     </section>
+  );
+}
+
+export const officeEmail = "supply.chain@shahebbz.com";
+
+export function OfficeDetails({ addressFirst = false }: { addressFirst?: boolean }) {
+  const address = (
+    <ContactRow
+      icon={<MapPin className="h-4 w-4" />}
+      label="Registered Office"
+      value={
+        "6th Floor, The Meydan Hotel, Grandstand Building,\nMeydan Road, Nad Al Sheba, Dubai 238784, U.A.E."
+      }
+    />
+  );
+  return (
+    <div className="space-y-7">
+      {addressFirst && address}
+      <ContactRow
+        icon={<Mail className="h-4 w-4" />}
+        label="Email"
+        value={officeEmail}
+        href={`mailto:${officeEmail}`}
+      />
+      <ContactRow
+        icon={<Phone className="h-4 w-4" />}
+        label="Mobile · Dubai"
+        value="+971 50 308 2311"
+        href="tel:+971503082311"
+      />
+      {!addressFirst && address}
+    </div>
   );
 }
 

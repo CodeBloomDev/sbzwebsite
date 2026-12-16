@@ -41,6 +41,26 @@ test("header links open the about and contact pages", async ({ page }) => {
     "mailto:supply.chain@shahebbz.com",
   );
 });
+test("contact page presents an inline inquiry and office details", async ({ page }) => {
+  await page.goto("/contact");
+  const main = page.locator("main");
+  await expect(main.getByText("Lets connect the world togather")).toBeVisible();
+  await expect(main.getByText("Start a conversation")).toHaveCount(0);
+  const form = main.locator("form");
+  const office = main.getByRole("heading", { name: "Our office" });
+  await expect(main.getByRole("heading", { name: "Let us know what you need....." })).toBeVisible();
+  await expect(main.getByText(/The Meydan Hotel/)).toBeVisible();
+  await expect(main.getByRole("link", { name: /Mobile/ })).toHaveAttribute(
+    "href",
+    "tel:+971503082311",
+  );
+  await form.getByRole("button", { name: "Send message" }).click();
+  await expect(form.locator(":invalid")).toHaveCount(4);
+  expect((await office.boundingBox())!.x).toBeGreaterThan((await form.boundingBox())!.x);
+  await page.setViewportSize({ width: 320, height: 800 });
+  const box = (await form.boundingBox())!;
+  expect((await office.boundingBox())!.y).toBeGreaterThan(box.y + box.height);
+});
 test("quote validates and confirms", async ({ page }) => {
   await page.goto("/");
   await page.locator("header").getByRole("button", { name: "Request a Quote" }).click();
@@ -91,15 +111,23 @@ test("catalog filters and reveals specifications", async ({ page }) => {
   await expect(card).toContainText("ISO 9001");
   await card.hover();
   const specs = card.getByRole("region");
-  await expect
-    .poll(async () =>
-      Math.round(
-        (await specs.boundingBox())!.y -
-          (await card.boundingBox())!.y -
-          0.3 * (await card.boundingBox())!.height,
-      ),
-    )
-    .toBe(0);
+  await expect(specs).toBeInViewport({ ratio: 1 });
+  await expect(specs).toContainText("Glass");
+  await expect(specs).toContainText("Soda Ash Dense");
+  await expect(specs.locator("dt")).toHaveText([
+    "Origin",
+    "Certification",
+    "Grade",
+    "Purity",
+    "Packing",
+  ]);
+  await expect(specs.locator("dd")).toHaveText([
+    "Türkiye",
+    "ISO 9001",
+    "Dense",
+    "99.2% min",
+    "1 t bags",
+  ]);
   await card.getByRole("button", { name: "Request a Quote" }).click();
   await expect(page.getByLabel("Description")).toHaveValue("Soda Ash Dense");
 });
@@ -121,13 +149,75 @@ test.describe("touch", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
 });
+test("Products stays open across the header and closes at the sides and bottom", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const trigger = page.getByRole("link", { name: "Products", exact: true });
+  const menu = page.getByRole("region", { name: "Product categories" });
+  await trigger.hover();
+  const { x, y, width, height } = (await menu.boundingBox())!;
+  await page.mouse.move(x + 100, y - 10, { steps: 10 });
+  await expect(menu).toBeVisible();
+  const glass = menu.getByRole("button", { name: "Glass" });
+  await glass.hover();
+  await page.mouse.move(x + width / 2, y - 20);
+  await expect(glass).toHaveAttribute("aria-pressed", "true");
+  await menu.getByRole("article").first().hover();
+  await expect(glass).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(x + width / 2, y + height + 5);
+  await expect(menu).toBeHidden();
+  for (const side of [x - 5, x + width + 5]) {
+    await trigger.hover();
+    await menu.getByRole("article").first().hover();
+    await page.mouse.move(side, y + 100);
+    await expect(menu).toBeHidden();
+  }
+});
+
+test("public typography responds to shared font settings", async ({ page }) => {
+  for (const path of ["/", "/about", "/products", "/contact"]) {
+    await page.goto(path);
+    await page.addStyleTag({
+      content: ":root { --font-display: monospace; --font-sans: serif; }",
+    });
+    await expect(page.locator("body")).toHaveCSS("font-family", "serif");
+    for (const title of await page.locator("h1, h2, h3, h4, .font-display").all()) {
+      await expect(title).toHaveCSS("font-family", "monospace");
+    }
+  }
+  await page.getByRole("link", { name: "Products", exact: true }).hover();
+  const menu = page.getByRole("region", { name: "Product categories" });
+  const labels = menu.locator("button, #product-categories");
+  await expect(labels).toHaveCount(5);
+  for (const label of await labels.all()) {
+    await expect(label).toHaveCSS("font-family", "monospace");
+    await expect(label).toHaveCSS("font-size", "24px");
+    await expect(label).toHaveCSS("font-weight", "400");
+    await expect(label).toHaveCSS("line-height", "32px");
+    await expect(label).toHaveCSS("letter-spacing", "normal");
+  }
+  await page.addStyleTag({ content: ":root { --product-menu-font: 600 20px/28px sans-serif; }" });
+  for (const label of await labels.all()) {
+    await expect(label).toHaveCSS("font-family", "sans-serif");
+    await expect(label).toHaveCSS("font-size", "20px");
+    await expect(label).toHaveCSS("font-weight", "600");
+    await expect(label).toHaveCSS("line-height", "28px");
+  }
+  await expect(menu.locator("article h2").first()).toHaveCSS("font-family", "monospace");
+});
+
 test("mega menu previews categories on desktop only", async ({ page }) => {
   await page.goto("/");
   const products = page.getByRole("link", { name: "Products", exact: true });
   await products.hover();
   const menu = page.getByRole("region", { name: "Product categories" });
   await expect(menu).toBeVisible();
-  expect((await menu.boundingBox())!.height).toBeCloseTo(504, 0);
+  await expect(menu.getByText("See All Products")).toHaveCount(0);
+  await expect(menu.getByRole("heading", { name: "Categories" })).toBeVisible();
+  const categories = menu.getByRole("group", { name: "Categories" });
+  await expect(categories.getByRole("button")).toHaveCount(3);
+  await expect(categories.getByText("All Products")).toHaveCount(0);
   expect((await menu.boundingBox())!.width).toBe(1280);
   const previews = menu.getByRole("article");
   for (const [category, name] of [
@@ -139,21 +229,52 @@ test("mega menu previews categories on desktop only", async ({ page }) => {
     await menu.getByRole("button", { name: category, exact: true }).hover();
     await expect(previews).toHaveCount(3);
     await expect(menu.getByRole("heading", { name, level: 2 })).toHaveCount(1);
-    expect(
-      new Set(
-        await previews.evaluateAll((cards) => cards.map((c) => c.getBoundingClientRect().top)),
-      ).size,
-    ).toBe(1);
-    await expect(previews.first()).toContainText("Certification");
+    const more = menu.getByRole("link", { name: "Show more" });
+    const [first, second, third, last] = await Promise.all(
+      [previews.nth(0), previews.nth(1), previews.nth(2), more].map((tile) => tile.boundingBox()),
+    );
+    expect(first!.y).toBe(second!.y);
+    expect(first!.x).toBe(third!.x);
+    expect(last!.x).toBe(second!.x);
+    expect(last!.y).toBe(third!.y);
+    expect(last!.x).toBeGreaterThan(third!.x);
+    expect(last!.y).toBeGreaterThan(second!.y);
+    for (const card of await previews.all()) {
+      await expect(card).toBeInViewport({ ratio: 1 });
+      await expect(card.getByText(/Certification/).first()).toBeInViewport({ ratio: 1 });
+    }
   }
   await previews.first().hover();
-  await expect(previews.first().getByRole("region")).toBeInViewport();
+  await expect(previews.first().getByRole("region")).toBeInViewport({ ratio: 1 });
 
-  await menu.getByText("See All Products").click();
-  await expect(page).toHaveURL(/\/products$/);
+  const panel = previews.first().getByRole("region");
+  await expect(panel.locator("dt").first()).toHaveText("Origin");
+  await expect(panel.locator("dd").first()).toHaveText("Türkiye");
+  await expect(panel).toContainText("99.2% min");
+  await menu.getByRole("link", { name: "Show more" }).click();
+  await expect(page).toHaveURL(/\/products\?category=Glass$/);
+  await expect(page.getByRole("radio", { name: "Glass" })).toBeChecked();
+  await expect(page.locator("main article")).toHaveCount(3);
   await page.setViewportSize({ width: 900, height: 720 });
   await products.hover();
   await expect(menu).toBeHidden();
+});
+test("Show more switches catalog categories and clears the filter for All Products", async ({
+  page,
+}) => {
+  await page.goto("/products");
+  const menu = page.getByRole("region", { name: "Product categories" });
+  for (const category of ["LME Metals", "Pulp & Paper", "All Products"]) {
+    await page.getByRole("link", { name: "Products", exact: true }).hover();
+    await menu.getByRole("button", { name: category }).hover();
+    await menu.getByRole("link", { name: "Show more" }).click();
+    const all = category === "All Products";
+    await expect(page.getByRole("radio", { name: all ? "All" : category })).toBeChecked();
+    const cards = page.locator("main article");
+    await expect(cards).toHaveCount(all ? 9 : 3);
+    if (!all) await expect(cards.filter({ hasText: category })).toHaveCount(3);
+  }
+  await expect(page).toHaveURL(/\/products$/);
 });
 test("catalog navigation and images work at desktop and phone widths", async ({ page }) => {
   for (const width of [1280, 320]) {
@@ -207,12 +328,19 @@ test("short desktop menu scrolls categories independently and opens a catalog ca
   await page.goto("/");
   await page.locator("header nav").getByText("Products").hover();
   const menu = page.getByRole("region", { name: "Product categories" });
-  for (const card of await menu.getByRole("article").all())
+  const cards = menu.getByRole("article");
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) {
     await expect(card).toBeInViewport({ ratio: 1 });
+    await expect(card.getByText(/Certification/).first()).toBeInViewport({ ratio: 1 });
+    const image = (await card.locator("img").boundingBox())!;
+    const title = (await card.locator("h2").boundingBox())!;
+    expect(title.y).toBeGreaterThan(image.y + image.height);
+  }
   await page.setViewportSize({ width: 1024, height: 440 });
   const sidebar = menu.getByRole("group", { name: "Categories" });
-  await sidebar.getByText("See All Products").scrollIntoViewIfNeeded();
-  expect(await sidebar.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await sidebar.getByText("Glass").scrollIntoViewIfNeeded();
+  await expect(sidebar.getByText("Glass")).toBeInViewport({ ratio: 1 });
   await sidebar.getByRole("button", { name: "Glass" }).hover();
   await menu.getByRole("link", { name: "View Dolomite" }).click();
   await expect(page).toHaveURL(/products.*#dolomite$/);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, Suspense, useOptimistic, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import {
   Select,
@@ -15,8 +16,30 @@ import { products, categories } from "./data";
 const origins = [...new Set(products.map((p) => p.origin))].sort();
 
 export default function Catalog() {
+  return (
+    <Suspense fallback={<CatalogView category="All" />}>
+      <FilteredCatalog />
+    </Suspense>
+  );
+}
+
+function FilteredCatalog() {
+  const selected = useSearchParams().get("category");
+  return <CatalogView category={categories.find((c) => c === selected) ?? "All"} />;
+}
+
+function CatalogView({ category: selected }: { category: string }) {
+  const [category, selectCategory] = useOptimistic(selected);
+  function setCategory(next: string) {
+    const url = new URL(window.location.href);
+    if (next === "All") url.searchParams.delete("category");
+    else url.searchParams.set("category", next);
+    startTransition(() => {
+      selectCategory(next);
+      window.history.replaceState(null, "", url);
+    });
+  }
   const [filters, setFilters] = useState(false);
-  const [category, setCategory] = useState("All");
   const [origin, setOrigin] = useState("All");
   const [query, setQuery] = useState("");
   const candidates = products.filter(
