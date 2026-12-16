@@ -1,15 +1,19 @@
 "use client";
 
+import { ProductCard } from "./product-card";
 import { useState } from "react";
 import { categories, products } from "@/app/products/data";
 
 export function ProductsMenu() {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(categories[0]);
+  const [active, setActive] = useState("All Products");
   return (
     <div
-      className="flex h-16 items-center"
-      onMouseEnter={() => setOpen(true)}
+      className="flex h-11 items-center md:h-16"
+      onMouseEnter={() => {
+        setActive("All Products");
+        setOpen(true);
+      }}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
@@ -28,15 +32,19 @@ export function ProductsMenu() {
       {open && (
         <section
           aria-label="Product categories"
-          className="absolute inset-x-0 top-full hidden h-[70vh] overflow-auto border-y bg-background shadow-lg lg:block"
+          className="absolute inset-x-0 top-full hidden h-[70vh] border-y bg-background shadow-lg lg:block"
         >
-          <div className="mx-auto grid max-w-7xl grid-cols-[16rem_1fr] gap-12 px-6 py-12">
-            <div className="flex flex-col gap-2">
-              {categories.map((c) => (
+          <div className="mx-auto grid h-full max-w-7xl grid-cols-[minmax(12rem,20%)_1fr] gap-6 px-6 py-6 grid-rows-1">
+            <div
+              role="group"
+              aria-label="Categories"
+              className="flex flex-col gap-2 overflow-y-auto overscroll-contain"
+            >
+              {["All Products", ...categories].map((c) => (
                 <button
                   key={c}
                   aria-pressed={c === active}
-                  className="cursor-pointer rounded-sm p-4 text-left font-display text-2xl aria-pressed:bg-cream aria-pressed:text-primary"
+                  className="shrink-0 cursor-pointer rounded-sm p-4 text-left font-display text-2xl aria-pressed:bg-cream aria-pressed:text-primary"
                   onFocus={() => setActive(c)}
                   onMouseEnter={() => setActive(c)}
                   onClick={() => setActive(c)}
@@ -51,23 +59,12 @@ export function ProductsMenu() {
                 See All Products
               </a>
             </div>
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-3 content-start gap-4 overflow-y-auto overscroll-contain">
               {products
-                .filter((p) => p.category === active)
+                .filter((p) => active === "All Products" || p.category === active)
+                .slice(0, 3)
                 .map((p) => (
-                  <a
-                    key={p.id}
-                    href={"/products?product=" + p.id + "#" + p.id}
-                    onClick={() => setOpen(false)}
-                    className="self-start font-display text-3xl hover:text-primary"
-                  >
-                    <img
-                      src={p.image.src}
-                      alt=""
-                      className="mb-4 h-[38vh] w-full rounded-sm bg-cream object-cover"
-                    />
-                    {p.name}
-                  </a>
+                  <ProductCard key={p.id} product={p} preview />
                 ))}
             </div>
           </div>

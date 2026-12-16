@@ -1,4 +1,3 @@
-import { QuoteButton } from "@/components/quote";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Header, Footer } from "@/components/storefront";
@@ -88,7 +87,7 @@ export default function Index() {
                 href="#products"
                 className="inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-medium uppercase tracking-wider text-primary-foreground transition hover:opacity-90"
               >
-                Our Commodities
+                Our Products
               </a>
               <a
                 href="#contact"
@@ -96,7 +95,6 @@ export default function Index() {
               >
                 Talk to Supply Chain
               </a>
-              <QuoteButton />
             </div>
           </div>
         </div>

@@ -60,5 +60,32 @@ export const products = [
     image: dolomite,
     specs: { Grade: "Glass", MgO: "20% min", Packing: "1 t bags" },
   },
+  {
+    id: "rods",
+    name: "Copper Rods",
+    category: "LME Metals",
+    origin: "UAE",
+    cert: "ISO 9001",
+    image: copper,
+    specs: { Grade: "ETP", Diameter: "8 mm", Packing: "3 t coils" },
+  },
+  {
+    id: "kraft",
+    name: "Kraft Pulp",
+    category: "Pulp & Paper",
+    origin: "Finland",
+    cert: "PEFC",
+    image: pulp,
+    specs: { Grade: "Unbleached", Dryness: "90%", Packing: "250 kg bales" },
+  },
+  {
+    id: "light",
+    name: "Soda Ash Light",
+    category: "Glass",
+    origin: "India",
+    cert: "ISO 9001",
+    image: soda,
+    specs: { Grade: "Light", Purity: "99% min", Packing: "50 kg bags" },
+  },
 ];
 export const categories = [...new Set(products.map((p) => p.category))];

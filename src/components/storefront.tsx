@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ProductsMenu } from "./products-menu";
-import { QuoteNotifications } from "./quote";
+import { QuoteButton, QuoteNotifications } from "./quote";
 import mark from "@/assets/logo/shaheb-bazaar_mark.svg";
 
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-3">
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] grid-rows-[4rem_auto] items-center px-6 md:grid-cols-[1fr_auto_1fr] md:grid-rows-1">
+        <Link href="/" className="flex items-center justify-self-start gap-3">
           <img src={mark.src} alt="Shaheb Bazaar" className="h-9 w-9 object-contain" />
           <div className="hidden leading-tight sm:block">
             <div className="font-display text-lg">Shaheb Bazaar</div>
@@ -16,7 +16,7 @@ export function Header() {
             </div>
           </div>
         </Link>
-        <nav className="flex items-center gap-4 text-sm sm:gap-8">
+        <nav className="col-span-2 row-start-2 flex items-center justify-self-center gap-8 text-sm md:col-span-1 md:row-start-1 md:col-start-2">
           <Link href="/#about" className="text-muted-foreground transition hover:text-foreground">
             About
           </Link>
@@ -25,6 +25,9 @@ export function Header() {
             Contact
           </Link>
         </nav>
+        <div className="justify-self-end">
+          <QuoteButton />
+        </div>
       </div>
     </header>
   );

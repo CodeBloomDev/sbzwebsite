@@ -1,0 +1,88 @@
+"use client";
+import { useState } from "react";
+import type { products } from "@/app/products/data";
+import { QuoteButton } from "./quote";
+
+export function ProductCard({
+  product: p,
+  preview = false,
+}: {
+  product: (typeof products)[number];
+  preview?: boolean;
+}) {
+  const href = "/products?product=" + p.id + "#" + p.id;
+  const [open, setOpen] = useState(false);
+  return (
+    <article
+      id={preview ? undefined : p.id}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+      className="relative scroll-mt-28 overflow-hidden rounded-sm border bg-background"
+    >
+      <img
+        src={p.image.src}
+        alt={p.name}
+        className={`w-full bg-cream object-cover ${preview ? "h-[clamp(9rem,70vh-16.5rem,13rem)]" : "h-52"}`}
+      />
+      <div className="p-5">
+        <span className="rounded-sm bg-cream px-2 py-1 text-xs uppercase tracking-wider text-primary">
+          {p.category}
+        </span>
+        <h2 className="my-3 text-2xl xl:text-3xl">{p.name}</h2>
+        <div className="text-sm leading-6 text-muted-foreground">
+          Origin · {p.origin}
+          <br />
+          Certification · {p.cert}
+        </div>
+      </div>
+      {preview ? (
+        <a
+          href={href}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          className="absolute inset-0 focus-visible:outline-offset-[-3px]"
+          aria-label={"View " + p.name}
+        />
+      ) : (
+        <button
+          className="absolute inset-0 cursor-pointer focus-visible:outline-offset-[-3px]"
+          aria-label={(open ? "Close specifications for " : "Show specifications for ") + p.name}
+          aria-expanded={open}
+          onClick={(event) => {
+            if (!open) event.currentTarget.closest("article")?.scrollIntoView({ block: "nearest" });
+            setOpen(!open);
+          }}
+        />
+      )}
+      <section
+        inert={!open}
+        aria-label="Specifications"
+        className={`absolute inset-x-0 bottom-0 flex h-[70%] ${open ? "translate-y-0" : "translate-y-full"} flex-col justify-between bg-ink text-white ${preview ? "pointer-events-none p-3" : "p-5"} transition-transform duration-300 motion-reduce:transition-none`}
+      >
+        <h3 className="text-xl text-brand-gold xl:text-2xl">{p.name}</h3>
+        <dl>
+          {Object.entries(p.specs).map(([key, value]) => (
+            <div key={key} className="flex justify-between border-b border-white/20 py-2 text-sm">
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {preview ? (
+          <span className="rounded-sm bg-primary py-2 text-center text-sm font-medium uppercase tracking-wider text-primary-foreground">
+            View product ↗
+          </span>
+        ) : (
+          <QuoteButton product={p.name} />
+        )}
+      </section>
+    </article>
+  );
+}

@@ -1,131 +1,136 @@
 "use client";
+
 import { useState } from "react";
-import { QuoteButton } from "@/components/quote";
+import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
+  SelectItem,
+} from "@/components/ui/select";
+import { ProductCard } from "@/components/product-card";
 import { products, categories } from "./data";
 
-function ProductCard({ product: p }: { product: (typeof products)[number] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <article
-      id={p.id}
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setOpen(true);
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setOpen(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
-      }}
-      className="relative scroll-mt-24 overflow-hidden rounded-sm border bg-background"
-    >
-      <img src={p.image.src} alt={p.name} className="h-52 w-full bg-cream object-cover" />
-      <div className="p-5">
-        <span className="rounded-sm bg-cream px-2 py-1 text-xs uppercase tracking-wider text-primary">
-          {p.category}
-        </span>
-        <h2 className="my-3 text-3xl">{p.name}</h2>
-        <div className="text-sm leading-6 text-muted-foreground">
-          Origin · {p.origin}
-          <br />
-          Certification · {p.cert}
-        </div>
-      </div>
-      <button
-        className="absolute right-3 top-3 rounded-sm bg-background px-4 py-3 text-sm shadow-sm"
-        aria-expanded={open}
-        onClick={(event) => {
-          if (!open) event.currentTarget.closest("article")?.scrollIntoView({ block: "nearest" });
-          setOpen(!open);
-        }}
-      >
-        {open ? "Close specifications" : "Specifications"}
-      </button>
-      <section
-        inert={!open}
-        aria-label="Specifications"
-        className={`absolute inset-x-0 bottom-0 flex h-[70%] ${open ? "translate-y-0" : "translate-y-full"} flex-col justify-between bg-ink p-5 text-white transition-transform duration-300 motion-reduce:transition-none`}
-      >
-        <h3 className="text-2xl text-brand-gold">{p.name}</h3>
-        <dl>
-          {Object.entries(p.specs).map(([key, value]) => (
-            <div key={key} className="flex justify-between border-b border-white/20 py-2 text-sm">
-              <dt>{key}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <QuoteButton product={p.name} />
-      </section>
-    </article>
-  );
-}
+const origins = [...new Set(products.map((p) => p.origin))].sort();
 
 export default function Catalog() {
   const [filters, setFilters] = useState(false);
   const [category, setCategory] = useState("All");
   const [origin, setOrigin] = useState("All");
-  const matches = products.filter(
+  const [query, setQuery] = useState("");
+  const candidates = products.filter(
     (p) =>
-      (category === "All" || p.category === category) && (origin === "All" || p.origin === origin),
+      (origin === "All" || p.origin === origin) &&
+      p.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const matches = candidates.filter((p) => category === "All" || p.category === category);
+  const active = category !== "All" || origin !== "All" || !!query;
+  function reset() {
+    setQuery("");
+    setCategory("All");
+    setOrigin("All");
+  }
   return (
-    <div className="grid lg:grid-cols-[12rem_1fr] gap-8">
-      <aside>
-        <button
-          className="flex w-full justify-between border p-3 lg:hidden"
-          aria-expanded={filters}
-          onClick={() => setFilters(!filters)}
-        >
-          Filters<span aria-hidden>{filters ? "−" : "+"}</span>
-        </button>
-        <div className={filters ? "pt-5 lg:pt-0" : "hidden lg:block"}>
-          <fieldset className="space-y-3 text-sm">
-            <legend className="mb-4 text-xs uppercase tracking-[0.2em] text-primary">
+    <div className="grid items-start gap-7 lg:grid-cols-[15rem_1fr]">
+      <aside className="rounded-sm border bg-background p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+        <div className="flex items-center justify-between">
+          <div className="hidden items-center gap-2 text-sm font-medium lg:flex">
+            <SlidersHorizontal size={16} className="text-primary" />
+            Filters
+          </div>
+          <button
+            className="flex items-center gap-2 py-1 text-sm font-medium lg:hidden"
+            aria-expanded={filters}
+            onClick={() => setFilters(!filters)}
+          >
+            <SlidersHorizontal size={16} className="text-primary" />
+            Filters
+            <ChevronDown size={16} className={filters ? "rotate-180" : ""} />
+          </button>
+          <span aria-live="polite" className="text-xs text-muted-foreground">
+            {matches.length} {matches.length === 1 ? "product" : "products"}
+          </span>
+        </div>
+        <div className={filters ? "" : "hidden lg:block"}>
+          <label className="mt-5 flex items-center gap-2 rounded-sm border px-3 focus-within:border-primary">
+            <Search size={16} className="shrink-0 text-muted-foreground" />
+            <input
+              type="search"
+              aria-label="Search products"
+              placeholder="Search products"
+              className="min-w-0 flex-1 py-3 text-base outline-none lg:text-sm"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <fieldset className="mt-6 space-y-1">
+            <legend className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
               Category
             </legend>
             {["All", ...categories].map((c) => (
-              <label key={c} className="flex cursor-pointer items-center gap-3">
+              <label
+                key={c}
+                className="relative flex cursor-pointer items-center justify-between rounded-sm border-l-2 border-transparent px-3 py-3 text-sm transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-cream has-checked:text-primary has-focus-visible:outline"
+              >
                 <input
                   type="radio"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   name="category"
-                  className="accent-primary"
+                  aria-label={c}
                   checked={category === c}
                   onChange={() => setCategory(c)}
                 />
-                {c}
+                {c === "All" ? "All Products" : c}
+                <span aria-hidden className="text-xs tabular-nums">
+                  {c === "All"
+                    ? candidates.length
+                    : candidates.filter((p) => p.category === c).length}
+                </span>
               </label>
             ))}
           </fieldset>
-          <label className="mt-8 block text-xs uppercase tracking-[0.2em] text-primary">
-            Origin
-            <select
-              className="mt-3 block w-full border bg-background p-3 text-sm text-foreground"
-              value={origin}
-              onChange={(e) => setOrigin(e.target.value)}
-            >
-              {["All", ...new Set(products.map((p) => p.origin))].map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            className="mt-5 cursor-pointer text-sm underline underline-offset-4"
-            onClick={() => {
-              setOrigin("All");
-              setCategory("All");
-            }}
+          <label
+            htmlFor="origin"
+            className="mt-6 block text-[11px] uppercase tracking-[0.2em] text-muted-foreground"
           >
-            Reset filters
-          </button>
+            Origin
+          </label>
+          <Select value={origin} onValueChange={setOrigin}>
+            <SelectTrigger
+              id="origin"
+              className="mt-2 h-11 rounded-sm bg-background text-base shadow-none transition-colors hover:border-primary/50 data-[state=open]:border-primary lg:text-sm [&>svg]:transition-transform data-[state=open]:[&>svg]:rotate-180"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent collisionPadding={12} className="rounded-sm shadow-lg">
+              {["All", ...origins].map((country) => (
+                <SelectItem
+                  key={country}
+                  value={country}
+                  className="min-h-11 cursor-pointer px-3 pr-9 transition-colors focus:bg-muted focus:text-foreground data-[state=checked]:bg-cream data-[state=checked]:font-medium data-[state=checked]:text-primary lg:min-h-9"
+                >
+                  {country === "All" ? "All origins" : country}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
+        <button
+          disabled={!active}
+          className={`mt-5 w-full cursor-pointer items-center justify-center gap-2 border-t pt-4 text-sm text-primary disabled:cursor-default disabled:text-muted-foreground ${filters || active ? "flex" : "hidden lg:flex"}`}
+          onClick={reset}
+        >
+          <RotateCcw size={14} />
+          Reset filters
+        </button>
       </aside>
-      <div className="grid content-start sm:grid-cols-2 xl:grid-cols-3 gap-5">
+      <div className="grid min-w-0 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {matches.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
         {!matches.length && (
-          <p role="status" className="col-span-full">
+          <p role="status" className="col-span-full rounded-sm bg-cream p-8 text-center">
             No products match these filters.
           </p>
         )}
