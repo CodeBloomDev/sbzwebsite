@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Tinos } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "../styles.css";
 
-const display = Cormorant_Garamond({
+const tinos = Tinos({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-cormorant",
-});
-const sans = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-inter",
+  weight: ["400", "700"],
+  variable: "--font-tinos",
 });
 
 export const metadata: Metadata = {
@@ -31,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={tinos.variable}>
       <body>{children}</body>
     </html>
   );
