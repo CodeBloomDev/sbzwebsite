@@ -1,0 +1,24 @@
+.network {
+  overflow: clip;
+  view-timeline: --network block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .route {
+      stroke-dasharray: 1;
+      animation: draw-route ease-out both;
+      animation-timeline: --network;
+      animation-range: entry 45% contain 10%;
+    }
+  }
+}
+
+@keyframes draw-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

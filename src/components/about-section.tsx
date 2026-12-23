@@ -9,14 +9,18 @@ export function AboutSection({ standalone = false }: { standalone?: boolean }) {
           <h2 className="mt-5 font-display text-4xl leading-tight md:text-5xl">
             A specialty solutions provider.
           </h2>
-          <div className="hairline mt-10" />
           {!standalone && (
-            <p className="mt-8 font-display text-xl italic leading-snug text-primary md:text-2xl">
-              "{aboutQuote}"
-            </p>
+            <>
+              <div className="hairline mt-10" />
+              <p className="mt-8 font-display text-xl italic leading-snug text-primary md:text-2xl">
+                "{aboutQuote}"
+              </p>
+            </>
           )}
         </div>
-        <div className="space-y-5 text-base leading-relaxed text-foreground/80 md:col-span-6 md:col-start-7">
+        <div
+          className={`space-y-5 text-base leading-relaxed text-foreground/80 md:col-span-6 md:col-start-7 ${standalone ? "[&>p:first-child]:mb-8 [&>p:first-child]:text-xl [&>p:first-child]:text-foreground md:[&>p:first-child]:text-2xl" : ""}`}
+        >
           <p>
             Headquartered in Dubai, we are a specialty industrial solutions provider dedicated to
             securing manufacturing supply chains. Leveraging a vetted network of producer
