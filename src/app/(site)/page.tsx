@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { AboutSection } from "@/components/about-section";
-import { ContactSection } from "@/components/contact-section";
+import { ContactCta } from "@/components/contact-cta";
 import { ProductCard } from "@/components/product-card";
 import { ShowMoreLink } from "@/components/show-more-link";
 import { products } from "@/lib/products";
@@ -22,9 +21,6 @@ export default function Index() {
     <main>
       {/* Hero */}
       <Hero />
-
-      {/* About — cream band */}
-      <AboutSection />
 
       {/* Products */}
       <section id="products" className="bg-background py-28">
@@ -62,7 +58,7 @@ export default function Index() {
       <Machinery />
 
       {/* Contact */}
-      <ContactSection />
+      <ContactCta />
     </main>
   );
 }

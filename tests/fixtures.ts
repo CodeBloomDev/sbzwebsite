@@ -9,7 +9,7 @@ export const test = base.extend({
     page.goto = async (...args) => {
       const response = await goto(...args);
       await page.waitForFunction(() =>
-        [...document.querySelectorAll("button, input")].every((el) =>
+        [...document.querySelectorAll("button, input, header a")].every((el) =>
           Object.keys(el).some((key) => key.startsWith("__reactProps")),
         ),
       );

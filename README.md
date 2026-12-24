@@ -30,6 +30,8 @@ See `docs/KNOWLEDGE_BASE.md` for the database setup and the production settings.
 - `src/app/(site)/layout.tsx` — header and footer shared by the public pages
 - `src/app/(site)/page.tsx` — `/` (was `src/routes/index.tsx`)
 - `src/app/(site)/about/page.tsx`, `src/app/(site)/contact/page.tsx`, `src/app/(site)/products/page.tsx` — public pages
+- `src/components/header.tsx`, `src/components/footer.tsx` — shared header and footer
+- `src/components/network-map/` — world map shared by the home and About pages
 - `src/app/opengraph-image.png` — picture shown when a link to the site is shared
 - `src/lib/products.ts`, `src/lib/company.ts` — product list and company contact details
 - `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/global-error.tsx` — 404 / error pages

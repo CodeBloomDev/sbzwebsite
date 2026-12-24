@@ -1,8 +1,8 @@
 import { test, expect } from "./fixtures";
 
-test("quote validates and confirms", async ({ page }) => {
+test("popup form validates and confirms", async ({ page }) => {
   await page.goto("/");
-  await page.locator("header").getByRole("button", { name: "Request a Quote" }).click();
+  await page.getByRole("button", { name: "Start a conversation" }).click();
   const dialog = page.getByRole("dialog");
   const submit = dialog.getByText("Send request");
   await submit.click();
@@ -38,4 +38,18 @@ test("closing a card's popup returns focus to its button", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(quote).toBeFocused();
+});
+
+test("the popup links to the full contact page", async ({ page }) => {
+  await page.goto("/products");
+  const card = page.locator("main article").first();
+  await card.hover();
+  await card.getByRole("button", { name: "Request a Quote" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Open full contact page" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Contact" })).toBeInViewport();
+  // A leftover scroll lock from the popup would block the form.
+  await page.locator("main").getByLabel("Email").fill("test@example.org");
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });

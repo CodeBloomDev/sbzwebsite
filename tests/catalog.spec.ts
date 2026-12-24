@@ -64,7 +64,7 @@ test("catalog navigation and images work at desktop and phone widths", async ({ 
       )
       .toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.locator("header").getByText("Contact").click();
+    await page.locator("header").getByText("Request a Quote").click();
     await expect(page.locator("#contact")).toBeInViewport();
   }
 });

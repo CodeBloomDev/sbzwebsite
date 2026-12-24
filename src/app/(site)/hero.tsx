@@ -1,6 +1,9 @@
+import Link from "next/link";
 import heroImgAsset from "@/assets/hero-port.jpg";
 
 const heroImg = heroImgAsset.src;
+const button =
+  "inline-flex items-center gap-2 rounded-sm px-6 py-3 text-sm font-medium uppercase tracking-wider transition";
 
 export function Hero() {
   return (
@@ -33,17 +36,23 @@ export function Hero() {
             into South Asia's manufacturing hubs.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
+            <Link
+              href="/about"
+              className={`${button} bg-brand-gold text-accent-foreground hover:opacity-90`}
+            >
+              About Us
+            </Link>
             <a
               href="#products"
-              className="inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-medium uppercase tracking-wider text-primary-foreground transition hover:opacity-90"
+              className={`${button} bg-primary text-primary-foreground hover:opacity-90`}
             >
               Our Products
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-sm border border-white/30 px-6 py-3 text-sm font-medium uppercase tracking-wider text-white transition hover:bg-white/10"
+              className={`${button} border border-white/30 text-white hover:bg-white/10`}
             >
-              Talk to Supply Chain
+              Talk to Us
             </a>
           </div>
         </div>

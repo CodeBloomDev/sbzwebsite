@@ -1,6 +1,6 @@
-import { OfficeDetails } from "@/components/contact-section";
 import { officeEmail } from "@/lib/company";
 import { ContactForm } from "@/components/contact-form";
+import { OfficeDetails } from "./office-details";
 
 export const metadata = {
   title: "Contact — Shaheb Bazaar",
@@ -23,7 +23,7 @@ export default function Contact() {
         </section>
         <section>
           <h2 className="mb-6 font-display text-3xl md:text-4xl">Our office</h2>
-          <OfficeDetails addressFirst />
+          <OfficeDetails />
         </section>
       </div>
     </main>
