@@ -1,14 +1,10 @@
-const corridors = [
-  { from: "North America", to: "South Asia" },
-  { from: "Europe", to: "South Asia" },
-  { from: "MENA", to: "South Asia" },
-];
+import { NetworkMap } from "@/components/network-map/network-map";
 
 export function GlobalReach() {
   return (
-    <section id="reach" className="relative overflow-hidden bg-primary text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-12 px-6 py-24 md:grid-cols-12 md:items-center">
-        <div className="md:col-span-5">
+    <section id="reach" className="bg-primary text-primary-foreground">
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 py-24 xl:grid-cols-12 xl:items-center">
+        <div className="xl:col-span-5">
           <div className="text-xs uppercase tracking-[0.3em] text-white/70">
             — Supply Chain Solutions
           </div>
@@ -21,17 +17,8 @@ export function GlobalReach() {
           </p>
         </div>
 
-        <div className="md:col-span-7">
-          <ul className="divide-y divide-white/15 border-y border-white/15">
-            {corridors.map((c, i) => (
-              <li key={c.from} className="grid grid-cols-12 items-center gap-4 py-7">
-                <div className="col-span-1 font-display text-2xl text-white/40">0{i + 1}</div>
-                <div className="col-span-4 font-display text-2xl md:text-3xl">{c.from}</div>
-                <div className="col-span-2 text-center text-[color:var(--brand-gold)]">———▶</div>
-                <div className="col-span-5 font-display text-2xl md:text-3xl">{c.to}</div>
-              </li>
-            ))}
-          </ul>
+        <div className="max-xl:-mx-6 xl:col-span-7">
+          <NetworkMap tone="red" />
         </div>
       </div>
     </section>

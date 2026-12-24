@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NavLink } from "./nav-link";
 import { ProductCard } from "./product-card";
 import { ProductsMenuCategories } from "./products-menu-categories";
 import { ShowMoreLink } from "./show-more-link";
@@ -34,7 +34,7 @@ export function ProductsMenu() {
 
   return (
     <div
-      className="flex h-11 items-center md:h-16"
+      className="group/menu flex h-11 items-center md:h-16"
       onMouseEnter={() => {
         if (open) return;
         setActive("All Products");
@@ -50,13 +50,9 @@ export function ProductsMenu() {
         if (e.key === "Escape") setOpen(false);
       }}
     >
-      <Link
-        href="/products"
-        className="text-muted-foreground transition hover:text-foreground"
-        onFocus={() => setOpen(true)}
-      >
+      <NavLink href="/products" onFocus={() => setOpen(true)}>
         Products
-      </Link>
+      </NavLink>
       {open && (
         <section
           ref={panel}

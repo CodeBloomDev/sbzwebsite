@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import {
@@ -10,9 +11,8 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { contactButton, outlineButton } from "./contact-link";
 
-const button =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-medium uppercase tracking-wider text-primary-foreground transition hover:opacity-90";
 const field = "mt-1 block w-full rounded-sm border p-2 text-base focus:outline-primary";
 
 export function ContactFormButton({
@@ -25,7 +25,7 @@ export function ContactFormButton({
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={button}>
+      <DialogTrigger className={contactButton}>
         {label} <ArrowUpRight size={16} />
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
@@ -38,6 +38,9 @@ export function ContactFormButton({
             toast.success("Request sent");
           }}
         />
+        <Link href="/contact" onClick={() => setOpen(false)} className={outlineButton}>
+          Open full contact page <ArrowUpRight size={16} />
+        </Link>
       </DialogContent>
     </Dialog>
   );
@@ -91,7 +94,7 @@ export function ContactForm({
         Description
         <textarea required name="Description" rows={4} defaultValue={product} className={field} />
       </label>
-      <button className={button}>{onPreview ? "Send request" : "Send message"}</button>
+      <button className={contactButton}>{onPreview ? "Send request" : "Send message"}</button>
     </form>
   );
 }

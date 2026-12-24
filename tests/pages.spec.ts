@@ -35,3 +35,15 @@ test("home shows the first three catalog cards and links to the rest", async ({ 
   await section.getByRole("link", { name: "Show more" }).click();
   await expect(page).toHaveURL(/\/products$/);
 });
+
+test("hero buttons lead to About, the products and the contact section", async ({ page }) => {
+  await page.goto("/");
+  const buttons = page.locator("#top a");
+  await expect(buttons).toHaveText(["About Us", "Our Products", "Talk to Us"]);
+  await buttons.nth(1).click();
+  await expect(page.locator("section#products")).toBeInViewport();
+  await buttons.nth(2).click();
+  await expect(page.locator("section#contact")).toBeInViewport();
+  await buttons.nth(0).click();
+  await expect(page).toHaveURL(/\/about$/);
+});

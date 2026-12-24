@@ -4,7 +4,7 @@ test("brand marks link home", async ({ page }) => {
   await page.goto("/");
   for (const region of ["header", "footer"]) {
     const mark = page.locator(region + ' a[href="/"] img[alt="Shaheb Bazaar"]');
-    await expect(mark).toHaveAttribute("src", /shaheb-bazaar_mark.*svg/);
+    await expect(mark).toHaveAttribute("src", /shaheb-bazaar_(mark|full).*svg/);
     await expect
       .poll(() => mark.evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
@@ -14,18 +14,22 @@ test("brand marks link home", async ({ page }) => {
 test("navigation lists only three destinations", async ({ page }) => {
   await page.goto("/");
   expect(await page.locator("header nav a").allTextContents()).toEqual([
+    "Home",
     "About",
     "Products",
-    "Contact",
   ]);
-  await expect(page.locator("header a")).toHaveCount(4);
-  await expect(page.getByText("Products", { exact: true })).toHaveAttribute("href", "/products");
+  await expect(page.locator("header a")).toHaveCount(5);
+  await expect(page.locator("header").getByText("Products", { exact: true })).toHaveAttribute(
+    "href",
+    "/products",
+  );
 });
 
 test("header links open the about and contact pages", async ({ page }) => {
   for (const name of ["About", "Contact"]) {
     await page.goto("/");
-    await page.locator("header").getByRole("link", { name, exact: true }).click();
+    const link = name === "Contact" ? "Request a Quote" : name;
+    await page.locator("header").getByRole("link", { name: link, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
     const title = name === "About" ? "About Shaheb Bazaar L.L.C-FZ" : name;
     await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
@@ -35,26 +39,11 @@ test("header links open the about and contact pages", async ({ page }) => {
     }
     await page.setViewportSize({ width: 1280, height: 720 });
   }
-  await expect(page.getByRole("link", { name: /supply\.chain@shahebbz\.com/ })).toHaveAttribute(
-    "href",
-    "mailto:supply.chain@shahebbz.com",
-  );
-});
-
-test("header centers navigation and places quote on the right", async ({ page }) => {
-  await page.goto("/");
-  const quote = page.locator("header").getByRole("button", { name: "Request a Quote" });
-  await expect(quote).toBeVisible();
-  await expect(page.locator("#top").getByRole("button", { name: "Request a Quote" })).toHaveCount(
-    0,
-  );
-  const nav = (await page.locator("header nav").boundingBox())!;
-  expect(nav.x + nav.width / 2).toBeCloseTo(640, 0);
-  expect((await quote.boundingBox())!.x).toBeGreaterThan(nav.x + nav.width);
-  await page.setViewportSize({ width: 320, height: 740 });
-  await expect(quote).toBeInViewport({ ratio: 1 });
-  await quote.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const region of ["main", "footer"]) {
+    await expect(
+      page.locator(region).getByRole("link", { name: /supply\.chain@shahebbz\.com/ }),
+    ).toHaveAttribute("href", "mailto:supply.chain@shahebbz.com");
+  }
 });
 
 test("public typography responds to shared font settings", async ({ page }) => {

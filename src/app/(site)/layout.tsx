@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Header, Footer } from "@/components/storefront";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
